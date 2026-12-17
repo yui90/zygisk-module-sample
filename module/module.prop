@@ -1,0 +1,6 @@
+id=yasvara_integrity
+name=Yasvara Integrity (Zygisk ARM64)
+version=v1.0.0
+versionCode=100
+author=Yuii90
+description=Zygisk module untuk memuat libyasvara_integrity_jni.so dan rkp_ta secara systemless di ARM64 (Magisk / KernelSU).
