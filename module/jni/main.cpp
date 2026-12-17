@@ -27,12 +27,12 @@ public:
         api->setOption(zygisk::Option::DLCLOSE_MODULE_LIBRARY);
     }
 
-    void preSystemServerSpecialize(ServerSpecializeArgs *args) override {
-        LOGI("preSystemServerSpecialize: menyiapkan Yasvara di system_server");
+    void preServerSpecialize(ServerSpecializeArgs *args) override {
+        LOGI("preServerSpecialize: menyiapkan Yasvara di system_server");
     }
 
-    void postSystemServerSpecialize(const ServerSpecializeArgs *args) override {
-        LOGI("postSystemServerSpecialize: mulai memuat %s", kYasvaraLibPath);
+    void postServerSpecialize(const ServerSpecializeArgs *args) override {
+        LOGI("postServerSpecialize: mulai memuat %s", kYasvaraLibPath);
 
         // 1. Muat library native menggunakan dlopen
         void *handle = dlopen(kYasvaraLibPath, RTLD_NOW | RTLD_GLOBAL);
