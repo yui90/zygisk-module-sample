@@ -35,7 +35,12 @@ jobs:
           cp build/libyasvara_zygisk.so out_module/zygisk/arm64-v8a.so
           cp module/module.prop module/customize.sh out_module/
           [ -f module/service.sh ] && cp module/service.sh out_module/ || true
-
+          
+          cp module/module.prop module/customize.sh out_module/
+          [ -f module/service.sh ] && cp module/service.sh out_module/ || true
+          [ -f module/action.sh ] && cp module/action.sh out_module/ || true
+          [ -d module/webroot ] && cp -r module/webroot out_module/ || true
+          
           # Ambil rkp_ta & .so baik dari system/ maupun langsung dari module/
           if [ -f module/system/bin/rkp_ta ]; then
             cp module/system/bin/rkp_ta out_module/system/bin/rkp_ta
