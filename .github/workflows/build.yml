@@ -1,0 +1,59 @@
+name: Build Yasvara Zygisk Module
+
+on:
+  push:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Android NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26d
+
+      - name: Configure & Build arm64-v8a.so
+        run: |
+          mkdir -p build
+          cmake -B build -S module/jni \
+            -DCMAKE_TOOLCHAIN_FILE=${{ steps.setup-ndk.outputs.ndk-path }}/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-26 \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
+
+      - name: Package Magisk/KSU Module
+        run: |
+          mkdir -p out_module/zygisk out_module/system/bin out_module/system/lib64
+          cp build/libyasvara_zygisk.so out_module/zygisk/arm64-v8a.so
+          cp module/module.prop module/customize.sh out_module/
+          [ -f module/service.sh ] && cp module/service.sh out_module/ || true
+
+          # Ambil rkp_ta & .so baik dari system/ maupun langsung dari module/
+          if [ -f module/system/bin/rkp_ta ]; then
+            cp module/system/bin/rkp_ta out_module/system/bin/rkp_ta
+          elif [ -f module/rkp_ta ]; then
+            cp module/rkp_ta out_module/system/bin/rkp_ta
+          fi
+
+          if [ -f module/system/lib64/libyasvara_integrity_jni.so ]; then
+            cp module/system/lib64/libyasvara_integrity_jni.so out_module/system/lib64/libyasvara_integrity_jni.so
+          elif [ -f module/libyasvara_integrity_jni.so ]; then
+            cp module/libyasvara_integrity_jni.so out_module/system/lib64/libyasvara_integrity_jni.so
+          fi
+
+          cd out_module
+          zip -r ../Yasvara-Zygisk-ARM64.zip .
+
+      - name: Upload Module Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yasvara-Zygisk-ARM64
+          path: Yasvara-Zygisk-ARM64.zip
